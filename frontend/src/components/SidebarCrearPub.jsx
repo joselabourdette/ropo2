@@ -1,65 +1,65 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { apiFetch, API_URL } from "../services/api";
+import { useState, useEffect } from "react"; // Hooks para manejar estado y efectos
+import { Link } from "react-router-dom"; // Link para navegación interna
+import { apiFetch, API_URL } from "../services/api"; // Función de API + URL base
 
-export default function SidebarCrearPub({
-  modo,
-  setModo,
-  usuario,
-  categoriaSeleccionada,
-  titulo,
-  setTitulo,
-  descripcion,
-  setDescripcion,
-  ubicacion,
-  setUbicacion,
-  fotos,
-  setFotos,
-  handleFileChange,
-  removeFoto,
-  publicar,
-  setCategoriaSeleccionada,
-  editandoId,
-  setEditandoId,
-  editarPublicacion,
-  eliminarPublicacion,
-  isMobile,
-  publicaciones,
+export default function SidebarCrearPub({ // Componente Sidebar para crear/editar publicaciones
+  modo, // Define qué vista mostrar: menu / crear / editar / tus
+  setModo, // Cambia el modo actual
+  usuario, // Datos del usuario logueado
+  categoriaSeleccionada, // Categoría elegida por el usuario
+  titulo, // Título de la publicación
+  setTitulo, // Actualiza el título
+  descripcion, // Descripción de la publicación
+  setDescripcion, // Actualiza la descripción
+  ubicacion, // Zona elegida
+  setUbicacion, // Actualiza la zona
+  fotos, // Arreglo de fotos cargadas
+  setFotos, // Actualiza las fotos
+  handleFileChange, // Maneja subida de imágenes
+  removeFoto, // Elimina una imagen
+  publicar, // Función para crear/editar la publicación
+  setCategoriaSeleccionada, // Cambia categoría
+  editandoId, // Si existe → se está editando una publicación
+  setEditandoId, // Modifica el ID en edición
+  editarPublicacion, // Función para preparar edición
+  eliminarPublicacion, // Función para borrar
+  isMobile, // Indica si es vista móvil
+  publicaciones, // Lista de publicaciones del usuario
 }) {
   // Toggles para que en sidebar se desplieguen los menues
-  const [showCategorias, setShowCategorias] = useState(false);
-  const [showTus, setShowTus] = useState(false);
+  const [showCategorias, setShowCategorias] = useState(false); // Alterna menú de categorías (mobile)
+  const [showTus, setShowTus] = useState(false); // Alterna menú "Tus publicaciones" (mobile)
 
-  const categorias = ["Trabajo", "Formación", "Bienestar"];
+  const categorias = ["Trabajo", "Formación", "Bienestar"]; // Categorías disponibles
 
-  function cancelar() {
-  window.scrollTo(0, 50);
-  setTitulo("");
-  setDescripcion("");
-  setUbicacion("");
-  setFotos([]);
-  setEditandoId(null);
-  setCategoriaSeleccionada(null);
-  setModo("menu"); 
+  function cancelar() { // Resetea el formulario de publicación
+    window.scrollTo(0, 50); // Sube un poco la vista
+    setTitulo(""); // Limpia el título
+    setDescripcion(""); // Limpia la descripción
+    setUbicacion(""); // Limpia la ubicación
+    setFotos([]); // Limpia fotos
+    setEditandoId(null); // Quita el modo edición
+    setCategoriaSeleccionada(null); // Quita categoría
+    setModo("menu"); // Vuelve al menú
   } 
 
   return (
-    <aside className="barra-lateral-izquierda">
-      <div className="sidebar-header">
+    <aside className="barra-lateral-izquierda"> {/* Contenedor del sidebar */}
+      <div className="sidebar-header"> {/* Cabecera del sidebar */}
         <h3>Menú publicaciones</h3>
       </div>
 
       {/* Menú principal (desktop y cuando toca volver desde "tus") */}
-      {(modo === "menu" || (!isMobile && modo === "tus")) &&  (
+      {(modo === "menu" || (!isMobile && modo === "tus")) &&  ( // Muestra menú principal
         <div className="sidebar-content">
           <ul>
-            <li href="#" onClick={(e) => {e.preventDefault();
-                  if (isMobile) {
-                    setShowCategorias(!showCategorias);
-                     if (!showCategorias) setShowTus(false);
+            <li href="#" onClick={(e) => {e.preventDefault(); // Evita recargar
+                  if (isMobile) { // Si es mobile → abre categorías
+                    setShowCategorias(!showCategorias); // Alterna categorías
+                     if (!showCategorias) setShowTus(false); // Oculta "tus"
                   } else {
-                    setModo("menu");           
-                    setCategoriaSeleccionada(null);
+                    setModo("menu"); // Desktop mantiene vista
+                    setCategoriaSeleccionada(null); // Limpia categoría
                   }
                 }}
               >
@@ -67,36 +67,34 @@ export default function SidebarCrearPub({
               </li>
             <li
         onClick={(e) => {
-          e.preventDefault();
-          if (isMobile) {
-            // Mobile → tus publicaciones en sidebar
-            setShowTus(!showTus);
-             if (!showTus) setShowCategorias(false);
+          e.preventDefault(); // Evita refresh
+          if (isMobile) { // Mobile → mostrar "tus publicaciones" en sidebar
+            setShowTus(!showTus); // Alterna panel
+             if (!showTus) setShowCategorias(false); // Oculta categorías
           } else {
-            // Desktop → tus publicaciones en main
-            setModo("tus");
+            setModo("tus"); // Desktop → muestra lista en el main
           }
         }}
       >
         Tus publicaciones
       </li>
-            <li> <Link to="/trabajos">Volver a tu perfil</Link> </li>
+            <li> <Link to="/trabajos">Volver a tu perfil</Link> </li> {/* Link al perfil */}
           </ul>
         </div>
       )}
 
   {/* Categorías (solo mobile, debajo del menú) */}
-      {isMobile && showCategorias && (
+      {isMobile && showCategorias && ( // Muestra categorías en mobile
         <div id="menu-categorias" className="sidebar-content">
           <h3>Categorías</h3>
           <ul>
-          {categorias.map((cat) => (
+          {categorias.map((cat) => ( // Renderiza categorías
             <li
               key={cat}
               onClick={() => {
-                setModo("crear");
-                setCategoriaSeleccionada(cat);
-                setShowCategorias(false); 
+                setModo("crear"); // Cambia a modo crear
+                setCategoriaSeleccionada(cat); // Selecciona categoría
+                setShowCategorias(false); // Cierra menú
               }}
             >
               {cat}
@@ -107,22 +105,22 @@ export default function SidebarCrearPub({
       )}
 
        {/* Tus publicaciones (solo mobile) */}
-      {isMobile && showTus && !editandoId && (
+      {isMobile && showTus && !editandoId && ( // Lista tus publicaciones en mobile
         <div id="sidebar-publicaciones">
           <h3>Tus publicaciones</h3>
-          {publicaciones.length === 0 ? (
+          {publicaciones.length === 0 ? ( // Si no hay publicaciones
             <p>No hay publicaciones todavía</p>
           ) : (
-            publicaciones.map((pub) => (
+            publicaciones.map((pub) => ( // Renderiza publicaciones del usuario
               <div key={pub.idPublicacion} className="card">
                 <img
-                      src={pub.imagenes?.[0]
+                      src={pub.imagenes?.[0] // Primera imagen
                 ? (typeof pub.imagenes[0] === "string"
-                    ? (pub.imagenes[0].startsWith("/uploads")
-                        ? `${API_URL}${pub.imagenes[0]}` 
-                        : pub.imagenes[0])
-                    : pub.imagenes[0].url)
-                : "/crearpub/placeholder.jpg"}
+                    ? (pub.imagenes[0].startsWith("/uploads") // Imagen local
+                        ? `${API_URL}${pub.imagenes[0]}` // Prefija API_URL
+                        : pub.imagenes[0]) // Si es URL completa
+                    : pub.imagenes[0].url) // Si viene como objeto
+                : "/crearpub/placeholder.jpg"} // Placeholder
                       alt={pub.titulo}
                     />
                 <h4>{pub.titulo}</h4>
@@ -130,10 +128,10 @@ export default function SidebarCrearPub({
                   Nombre: {pub.profesional?.usuario?.nombreCompleto}
                 </p>
                 <button className="buttonEditar" type="button" onClick={() => editarPublicacion(pub)}>
-                  ✏️
+                  ✏️ {/* Botón editar */}
                 </button>
                 <button className="buttonEditar" type="button" onClick={() => eliminarPublicacion(pub.idPublicacion)}               >
-                  🗑️
+                  🗑️ {/* Botón eliminar */}
                 </button>
               </div>
             ))
@@ -142,23 +140,23 @@ export default function SidebarCrearPub({
       )}
 
       {/* Formulario */}
-      {(modo === "crear" || modo === "editar") && categoriaSeleccionada && (
+      {(modo === "crear" || modo === "editar") && categoriaSeleccionada && ( // Si está creando o editando
         <div id="formulario-publicacion">
-          <h3>{editandoId ? "Editar publicación" : "Nueva publicación"}</h3>
+          <h3>{editandoId ? "Editar publicación" : "Nueva publicación"}</h3> {/* Título según modo */}
 
           <p>
             <strong>Usuario:</strong>{" "}
             <span id="nombre-profesional">
-              {usuario?.nombreCompleto || "Cargando..."}
+              {usuario?.nombreCompleto || "Cargando..."} {/* Muestra el nombre del profesional */}
             </span>
           </p>
 
-          <form className="trabajos-form" onSubmit={publicar}>
+          <form className="trabajos-form" onSubmit={publicar}> {/* Formulario de crear/editar */}
             <label>Título</label>
             <input
               type="text"
               value={titulo}
-              onChange={(e) => setTitulo(e.target.value)}
+              onChange={(e) => setTitulo(e.target.value)} // Actualiza título
               placeholder="Escribe un título..."
             />
 
@@ -166,7 +164,7 @@ export default function SidebarCrearPub({
             <textarea
               rows="4"
               value={descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}
+              onChange={(e) => setDescripcion(e.target.value)} // Actualiza descripción
               placeholder="Escribe la descripción..."
             ></textarea>
 
@@ -175,7 +173,7 @@ export default function SidebarCrearPub({
               className="select-stilo"
               id="ubicacion"
               value={ubicacion}
-              onChange={(e) => setUbicacion(e.target.value)}
+              onChange={(e) => setUbicacion(e.target.value)} // Actualiza ubicación
               required
             >
               <option value="">-- Selecciona la zona de tu servicio --</option>
@@ -188,29 +186,30 @@ export default function SidebarCrearPub({
               <option value="Sierra_Chica">Sierra Chica</option>
             </select>
 
-            <div className="upload-container">
+            <div className="upload-container"> {/* Contenedor de imágenes */}
               <div className="upload-header">
-                Fotos <span>{fotos.length}/10</span> - Máx 10 fotos
+                Fotos <span>{fotos.length}/10</span> - Máx 10 fotos {/* Contador */}
               </div>
 
-              <div id="preview" className="preview">
+              <div id="preview" className="preview"> {/* Vista previa imágenes */}
                 {fotos.map((foto, index) => (
                   <div key={index} className="thumb">
                     <img
                       src={
-                        foto instanceof File
-                          ? URL.createObjectURL(foto) : foto.startsWith("/uploads") ? `${API_URL}${foto}` 
-                          : foto
+                        foto instanceof File // Si es archivo nuevo
+                          ? URL.createObjectURL(foto) // Se genera URL temporal
+                          : foto.startsWith("/uploads") ? `${API_URL}${foto}` // Imagen desde backend
+                          : foto // Imagen remota
                       }
                       alt={`foto-${index}`}
                     />
                     <button type="button" onClick={() => removeFoto(index)}>
-                      ×
+                      × {/* Botón quitar foto */}
                     </button>
                   </div>
                 ))}
 
-                {fotos.length < 10 && (
+                {fotos.length < 10 && ( // Permite agregar más fotos
                   <label className="add-photo">
                     <span>＋</span>
                     <p>Agregar foto</p>
@@ -219,19 +218,20 @@ export default function SidebarCrearPub({
                       hidden
                       multiple
                       accept="image/*"
-                      onChange={handleFileChange} className="oculto"
+                      onChange={handleFileChange} // Maneja archivos subidos
+                      className="oculto"
                     />
                   </label>
                 )}
               </div>
             </div>
 
-            <div className="form-buttons">
+            <div className="form-buttons"> {/* Botones publicar / cancelar */}
               <button type="submit" id="publicar-btn">
-                {editandoId ? "Guardar cambios" : "Publicar"}
+                {editandoId ? "Guardar cambios" : "Publicar"} {/* Cambia texto */}
               </button>
               <button type="button" id="cancelar-btn" onClick={cancelar}>
-                Cancelar
+                Cancelar {/* Cancela publicación */}
               </button>
             </div>
           </form>
@@ -239,25 +239,25 @@ export default function SidebarCrearPub({
       )}
 
       {/* Tus publicaciones (mobile en sidebar, desktop en main) */}
-     {modo === "tus" && isMobile && (
+     {modo === "tus" && isMobile && ( // Solo mobile, modo "tus"
   <div id="sidebar-publicaciones">
     <h3>Tus publicaciones</h3>
     {publicaciones.length === 0 ? (
-      <p>No hay publicaciones todavía</p>
+      <p>No hay publicaciones todavía</p> // Sin publicaciones
     ) : (
-      publicaciones.map((pub) => (
+      publicaciones.map((pub) => ( // Renderiza lista
         <div key={pub.idPublicacion} className="card">
           <img
-            src={pub.imagenes?.[0] ? pub.imagenes[0] : "../src/assets/crearpub/placeholder.jpg"}
+            src={pub.imagenes?.[0] ? pub.imagenes[0] : "../src/assets/crearpub/placeholder.jpg"} // Imagen principal
             alt={pub.titulo}
           />
           <h4>{pub.titulo}</h4>
           <p className="solicitante">Nombre: {pub.profesional?.usuario?.nombreCompleto}</p>
           <button className="buttonEditar" type="button" onClick={() => editarPublicacion(pub)}>
-            ✏️
+            ✏️ {/* Editar */}
           </button>
           <button className="buttonEditar" type="button" onClick={() => eliminarPublicacion(pub.idPublicacion)}>
-            🗑️
+            🗑️ {/* Eliminar */}
           </button>
         </div>
       ))

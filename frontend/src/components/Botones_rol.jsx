@@ -1,42 +1,59 @@
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom"; 
+// Hook para navegar programáticamente a otras rutas
+
+import { useAuth } from "../context/AuthContext"; 
+// Contexto para manejar estado global del usuario
+
 import { apiFetch } from "../services/api"; 
-import "../assets/css/botones-rol.css";
+// Función para hacer requests al backend
+
+import "../assets/css/botones-rol.css"; 
+// Estilos del componente
 
 export default function BotonesRol() {
-  const navigate = useNavigate();
-  const { setUsuario } = useAuth();
+  const navigate = useNavigate(); 
+  // Hook para redirigir al Home luego de asignar rol
+
+  const { setUsuario, setToken } = useAuth(); 
+  // Función para actualizar el estado global del usuario
 
   const handleRolSeleccionado = async (idRol) => {
     try {
-      const idUsuario = localStorage.getItem("userId");
+      const idUsuario = localStorage.getItem("userId"); 
+      // Obtenemos temporalmente el ID del usuario desde localStorage
+
       if (!idUsuario) {
-        alert("No se encontró el ID del usuario.");
-        return;
+        alert("No se encontró el ID del usuario."); 
+        return; 
       }
 
       const data = await apiFetch("/auth/asignar-rol", {
         method: "POST",
         body: JSON.stringify({ idUsuario: Number(idUsuario), idRol }),
-      });
-
+      }); 
+      // Enviamos al backend la asignación del rol
 
       if (!data || !data.user) {
-        alert(data.message || "Error al asignar el rol");
-        return;
+        alert(data.message || "Error al asignar el rol"); 
+        return; 
+      }
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        setToken(data.token);
       }
 
       // ✅ Guardamos el usuario actualizado
-      localStorage.setItem("usuario", JSON.stringify(data.user));
-      localStorage.removeItem("userId");
-      setUsuario(data.user);
+      localStorage.setItem("usuario", JSON.stringify(data.user)); 
+      localStorage.removeItem("userId"); 
+      setUsuario(data.user); 
+      // Actualizamos el estado global del usuario
 
       // Redirigir al Home
-      navigate("/");
+      navigate("/"); 
 
     } catch (error) {
       console.error("Error al asignar el rol:", error);
-      alert(error.message || "Ocurrió un error al asignar el rol");
+      alert(error.message || "Ocurrió un error al asignar el rol"); 
     }
   };
 

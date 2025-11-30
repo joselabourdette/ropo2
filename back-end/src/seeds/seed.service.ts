@@ -23,37 +23,65 @@ export class SeedService {
     private publicacionRepo: Repository<Publicacion>,
   ) { }
 
-  async runSeed() {
+  async runSeed() {                                                  
+    // Método principal que ejecuta el seed completo.
+
     const roles = JSON.parse(fs.readFileSync('src/seeds/roles.json', 'utf8'));
-    await this.rolRepo.save(roles);
+    // Lee el archivo roles.json y lo convierte a un array de objetos.
+
+    await this.rolRepo.save(roles);                                 
+    // Inserta todos los roles en la base de datos.
 
     const usuariosJson = JSON.parse(fs.readFileSync('src/seeds/usuarios.json', 'utf8'));
+    // Carga el archivo con usuarios base.
 
-    for (const u of usuariosJson) {
-      const rol = roles.find(r => r.idRol === u.idRol);
+    for (const u of usuariosJson) {                                  
+      // Itera todos los usuarios del JSON.
+
+      const rol = roles.find(r => r.idRol === u.idRol);             
+      // Busca el rol correspondiente según idRol.
+
       if (!rol) throw new Error(`Rol con id ${u.idRol} no existe`);
+      // Valida que el rol exista → Manejo básico de errores.
 
       await this.usuarioRepo.save({
-        nombreCompleto: u.nombreCompleto,
+        // Inserta el usuario en la base de datos con la relación rol.
+
+        nombreCompleto: u.nombreCompleto,                           
         nombreDeUsuario: u.nombreDeUsuario,
         email: u.email,
-        contrasena: u.contrasena,
-        rol,
-        verificado: u.verificado,
-        tokenVerificacion: u.tokenVerificacion,
+        contrasena: u.contrasena,                                   
+        // Importante: aquí la contraseña viene sin encriptar porque es seed.
+        // Está bien para datos iniciales, pero no en producción.
+
+        rol,                                                        
+        // Asocia el objeto Rol completo como relación.
+
+        verificado: u.verificado,                                   
+        tokenVerificacion: u.tokenVerificacion,                     
+        // Permite que el usuario quede validado o no según el JSON.
       });
     }
 
     const profesiones = JSON.parse(fs.readFileSync('src/seeds/profesiones.json', 'utf8'));
-    await this.profesionRepo.save(profesiones);
+    // Carga profesiones base.
+
+    await this.profesionRepo.save(profesiones);                      
+    // Inserta todas las profesiones en la BD.
 
     const profesionalesJson = JSON.parse(fs.readFileSync('src/seeds/profesionales.json', 'utf8'));
-    await this.profesionalRepo.save(profesionalesJson);
+    // Carga profesionales del archivo JSON.
 
+    await this.profesionalRepo.save(profesionalesJson);              
+    // Inserta profesionales (solo datos simples, sin relaciones extra).
 
     const publicaciones = JSON.parse(fs.readFileSync('src/seeds/publicaciones.json', 'utf8'));
-    await this.publicacionRepo.save(publicaciones);
+    // Carga publicaciones del JSON.
 
-    console.log('✅ Seed completo');
+    await this.publicacionRepo.save(publicaciones);                  
+    // Inserta las publicaciones.
+
+    console.log('✅ Seed completo');                                 
+    // Mensaje final de éxito.
   }
 }

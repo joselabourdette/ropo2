@@ -1,59 +1,101 @@
-import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import ConfirmModal from "../components/ConfirmModal";
-import { apiFetch, API_URL } from "../services/api";
-import "../assets/css/admin.css";
+import { useAuth } from "../context/AuthContext"; 
+// Hook para obtener usuario autenticado
+
+import { useNavigate } from "react-router-dom"; 
+// Hook para navegación programática
+
+import { useState, useEffect } from "react"; 
+// Hooks de React para estado y efectos
+
+import ConfirmModal from "../components/ConfirmModal"; 
+// Componente modal para confirmar eliminaciones
+
+import { apiFetch, API_URL } from "../services/api"; 
+// Función para hacer peticiones HTTP
+
+import "../assets/css/admin.css"; 
+// Estilos del panel admin
 
 export default function AdminPanel() {
-  const [selectedOption, setSelectedOption] = useState("usuarios");
-  const [usuarios, setUsuarios] = useState([]);
-  const [publicaciones, setPublicaciones] = useState([]);
+  const [selectedOption, setSelectedOption] = useState("usuarios"); 
+  // Estado para elegir vista: usuarios o publicaciones
+
+  const [usuarios, setUsuarios] = useState([]); 
+  // Lista de usuarios del backend
+
+  const [publicaciones, setPublicaciones] = useState([]); 
+  // Lista de publicaciones del backend
+
   const [confirmData, setConfirmData] = useState(null); 
-  const [itemToDelete, setItemToDelete] = useState(null);
-  const { usuario } = useAuth();
-  const usuarioId = usuario?.idUsuario;
-  const navigate = useNavigate();
-    useEffect(() => {
-        if (!usuario) return;
+  // Datos para mostrar modal de confirmación
 
-        if (usuario.rol.idRol !== 1) {
-          showToast("❌ Su rol de usuario no le permite acceder", "error");
-          navigate("/trabajos");
-        }
-      }, [usuario, navigate]);
+  const [itemToDelete, setItemToDelete] = useState(null); 
+  // Objeto que indica qué item eliminar
 
-  // Cargar usuario y publicaciones
-    const cargarDatos = async () => {
-        try {
-          const datosUsuarios = await apiFetch(`/usuario`);
-          setUsuarios(datosUsuarios);
-  
-          const pubs = await apiFetch("/publicacion");
-          setPublicaciones(pubs);
+  const { usuario } = useAuth(); 
+  // Usuario logueado
+  const usuarioId = usuario?.idUsuario; 
+  // ID del usuario logueado
 
-        } catch (err) {
-          showToast("Error cargando datos del panel admin:", err);
-        }
-      };
-   
-    useEffect(() => {
-    cargarDatos();
-       }, []);
+  const navigate = useNavigate(); 
+  // Hook para redirecciones
 
+  // Validar rol de acceso al cargar el componente
+  useEffect(() => {
+    if (!usuario) return;
 
-    const confirmarEliminacion = (tipo, id) => {
-    setItemToDelete({ tipo, id });
+    if (usuario.rol.idRol !== 1) { 
+      // Solo admins (rol 1) pueden acceder
+      showToast("❌ Su rol de usuario no le permite acceder", "error"); 
+      navigate("/trabajos"); 
+      // Redirigir si no es admin
+    }
+  }, [usuario, navigate]);
+
+  // ----------------------------------------------------------
+  // Función para cargar usuarios y publicaciones
+  // ----------------------------------------------------------
+  const cargarDatos = async () => {
+    try {
+      const datosUsuarios = await apiFetch(`/usuario`); 
+      // Petición GET a backend
+      setUsuarios(datosUsuarios); 
+      // Guardar en estado
+
+      const pubs = await apiFetch("/publicacion"); 
+      // Petición GET publicaciones
+      setPublicaciones(pubs); 
+      // Guardar en estado
+    } catch (err) {
+      showToast("Error cargando datos del panel admin:", err); 
+      // Manejo de errores
+    }
+  };
+
+  useEffect(() => {
+    cargarDatos(); 
+    // Ejecutar al montar el componente
+  }, []);
+
+  // ----------------------------------------------------------
+  // Confirmación de eliminación
+  // ----------------------------------------------------------
+  const confirmarEliminacion = (tipo, id) => {
+    setItemToDelete({ tipo, id }); 
+    // Guardar item a eliminar
 
     setConfirmData({
       message:
         tipo === "usuario"
           ? "¿Seguro que querés eliminar este usuario?"
           : "¿Seguro que querés eliminar esta publicación?",
-    });
+    }); 
+    // Configurar mensaje del modal
   };
 
-
+  // ----------------------------------------------------------
+  // Manejo de confirmación
+  // ----------------------------------------------------------
   const handleConfirmDelete = async () => {
     if (!itemToDelete) return;
 
@@ -62,26 +104,34 @@ export default function AdminPanel() {
     try {
       const endpoint =
         tipo === "usuario"
-          ? `/usuario/${id}`
-          : `/publicacion/${id}`;
+          ? `/usuario/${id}` 
+          : `/publicacion/${id}`; 
+      // Elegir endpoint según tipo
 
-      await apiFetch(endpoint, { method: "DELETE" });
-      
-      await cargarDatos();
+      await apiFetch(endpoint, { method: "DELETE" }); 
+      // Petición DELETE al backend
 
+      await cargarDatos(); 
+      // Recargar datos actualizados
     } catch (err) {
-      showToast("Error eliminando:", "error");
+      showToast("Error eliminando:", "error"); 
+      // Manejo de errores
     }
-    setConfirmData(null);
-    setItemToDelete(null);
+
+    setConfirmData(null); 
+    setItemToDelete(null); 
+    // Cerrar modal
   };
 
   const handleCancelDelete = () => {
     setConfirmData(null);
-    setItemToDelete(null);
+    setItemToDelete(null); 
+    // Cancelar eliminación
   };
 
-
+  // ----------------------------------------------------------
+  // Render de la tabla según opción seleccionada
+  // ----------------------------------------------------------
   const renderTable = () => {
     switch (selectedOption) {
       case "usuarios":
@@ -102,7 +152,12 @@ export default function AdminPanel() {
                   <td>{u.nombreCompleto}</td>
                   <td>{u.email}</td>
                   <td>
-                    <button className="btn-eliminar" onClick={() => confirmarEliminacion("usuario", u.idUsuario)}>Eliminar</button>
+                    <button 
+                      className="btn-eliminar" 
+                      onClick={() => confirmarEliminacion("usuario", u.idUsuario)}
+                    >
+                      Eliminar
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -127,22 +182,27 @@ export default function AdminPanel() {
                   <td>{p.titulo}</td>
                   <td>{p.profesional.usuario.nombreCompleto}</td>
                   <td>
-                    <button className="btn-eliminar" onClick={() =>
-                        confirmarEliminacion("publicacion", p.idPublicacion)
-                      }>Eliminar</button>
+                    <button 
+                      className="btn-eliminar" 
+                      onClick={() => confirmarEliminacion("publicacion", p.idPublicacion)}
+                    >
+                      Eliminar
+                    </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        );     
+        );
       default:
-        return null;
+        return null; 
+        // Si no hay opción válida
     }
   };
 
-  
-
+  // ----------------------------------------------------------
+  // JSX principal
+  // ----------------------------------------------------------
   return (
     <div className="admin-panel">
       <main className="admin-content">
@@ -152,8 +212,9 @@ export default function AdminPanel() {
           <label htmlFor="opciones">Seleccionar vista:</label>
           <select
             id="opciones"
-            value={selectedOption}
-            onChange={(e) => setSelectedOption(e.target.value)}
+            value={selectedOption} 
+            onChange={(e) => setSelectedOption(e.target.value)} 
+            // Cambiar vista
           >
             <option value="usuarios">Usuarios</option>
             <option value="publicaciones">Publicaciones</option>
@@ -161,12 +222,14 @@ export default function AdminPanel() {
         </div>
 
         <div className="tabla-container">{renderTable()}</div>
+        {/* Mostrar tabla según opción */}
 
         {confirmData && (
           <ConfirmModal
-            message={confirmData.message}
-            onConfirm={handleConfirmDelete}
-            onCancel={handleCancelDelete}
+            message={confirmData.message} 
+            onConfirm={handleConfirmDelete} 
+            onCancel={handleCancelDelete} 
+            // Modal de confirmación
           />
         )}
       </main>
